@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language }}">
+
+<head>
+    {{- partial "head.html" . }}
+</head>
+
+<body id="top">
+    <main class="main">
+        <div class="imprint imprint-page">
+            <div class="imprint-body">
+                <div class="imprint-head">
+                    <h1 id="imprint-title">Imprint</h1>
+                    <a class="imprint-close" href="{{ site.Home.RelPermalink }}" aria-label="Back to the homepage">
+                        {{- partial "icon_fine.html" (dict "name" "close" "size" 18 "stroke" 1.2) -}}
+                    </a>
+                </div>
+                {{ partial "imprint_content.html" . }}
+            </div>
+        </div>
+    </main>
+    {{- partial "theme_toggle.html" . }}
+    {{ partial "imprint_mail.html" . }}
+    <script>imprintMail(document);</script>
+</body>
+
+</html>

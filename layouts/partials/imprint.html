@@ -1,3 +1,5 @@
+{{- /* The imprint text lives on /imprint/ (noindex, disallowed in robots.txt) and is only
+       fetched when the dialog is opened, so it is not part of the indexed homepage. */}}
 <dialog class="imprint" id="imprint" aria-labelledby="imprint-title">
 <div class="imprint-body">
     <div class="imprint-head">
@@ -6,46 +8,40 @@
             {{- partial "icon_fine.html" (dict "name" "close" "size" 18 "stroke" 1.2) -}}
         </button>
     </div>
-    <div class="imprint-row imprint-stack">
-        <p>Samuel Groesch<br>c/o PRIGGE Recht<br>Sternstraße 58<br>40479 Düsseldorf<br>Germany</p>
-        {{- /* Address is assembled by JS so it never appears in the HTML source */}}
-        <p><a href="#" class="imprint-mail" data-u="samuel" data-d="groes.ch" data-imprint-mail>samuel [at] groes.ch</a></p>
-    </div>
-    <div class="imprint-row imprint-small">
-        <h3>Copyright</h3>
-        <p>The content of this website is protected by copyright. Any use beyond the narrow limits of copyright law
-            requires the prior written consent of the author.</p>
-    </div>
-    <div class="imprint-small">
-        <h3>Privacy</h3>
-        <p>This website uses Umami, a self-hosted, open-source analytics service, to measure visits anonymously. No
-            cookies are set, no IP addresses are stored and no personal data is passed on to third parties
-            (Art. 6(1)(f) GDPR).</p>
-        <p>The site is hosted on GitHub Pages (GitHub Inc., USA). When you visit, GitHub processes technically necessary
-            server logs, including your IP address, to operate the service securely (Art. 6(1)(f) GDPR). You have the
-            right to access, rectification, erasure, restriction of processing and data portability, and the right to
-            lodge a complaint with a supervisory authority. Please send any requests to the email address above.</p>
-    </div>
+    <div data-imprint-slot></div>
 </div>
 </dialog>
 
+{{ partial "imprint_mail.html" . }}
 <script>
 (function () {
     var dialog = document.getElementById('imprint');
-    if (!dialog || typeof dialog.showModal !== 'function') return;
+    if (!dialog || typeof dialog.showModal !== 'function' || !window.fetch) return;
+    var slot = dialog.querySelector('[data-imprint-slot]');
+    var loaded = false;
 
-    var mail = dialog.querySelector('[data-imprint-mail]');
-    var address = mail.dataset.u + '@' + mail.dataset.d;
-    mail.textContent = address;
-    mail.addEventListener('click', function (e) {
-        e.preventDefault();
-        window.location.href = 'mai' + 'lto:' + address;
-    });
+    function load(url) {
+        if (loaded) return Promise.resolve();
+        return fetch(url).then(function (res) {
+            if (!res.ok) throw new Error(res.status);
+            return res.text();
+        }).then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var content = doc.querySelector('[data-imprint-content]');
+            if (!content) throw new Error('no imprint content');
+            slot.replaceWith(document.importNode(content, true));
+            imprintMail(dialog);
+            loaded = true;
+        });
+    }
 
     document.querySelectorAll('[data-imprint-open]').forEach(function (link) {
         link.addEventListener('click', function (e) {
             e.preventDefault();
-            dialog.showModal();
+            // Fall back to the imprint page if loading fails
+            load(link.href).then(function () { dialog.showModal(); }, function () {
+                window.location.href = link.href;
+            });
         });
     });
     dialog.querySelector('[data-imprint-close]').addEventListener('click', function () {

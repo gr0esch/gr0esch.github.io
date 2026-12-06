@@ -1,0 +1,13 @@
+<script>
+// Builds the email link from data attributes, so the address never appears in the HTML source
+function imprintMail(root) {
+    var mail = root.querySelector('[data-imprint-mail]');
+    if (!mail) return;
+    var address = mail.dataset.u + '@' + mail.dataset.d;
+    mail.textContent = address;
+    mail.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.location.href = 'mai' + 'lto:' + address;
+    });
+}
+</script>
