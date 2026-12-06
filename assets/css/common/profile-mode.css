@@ -124,11 +124,6 @@
     display: none;
 }
 
-.profile-section summary .ps-label {
-    width: 84px;
-    flex-shrink: 0;
-}
-
 .profile-section .ps-title {
     flex-grow: 1;
     font-family: var(--font-serif);
@@ -344,13 +339,6 @@ details.closing .profile-section-content {
     margin-bottom: 12px;
 }
 
-.tool-kind {
-    font-size: 10px;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    color: var(--secondary);
-}
-
 .tool-name {
     font-size: 15px;
     font-weight: 600;
@@ -390,8 +378,6 @@ details.closing .profile-section-content {
 
 .tool-card:hover .tool-desc,
 .tool-card:focus-visible .tool-desc,
-.tool-card:hover .tool-kind,
-.tool-card:focus-visible .tool-kind,
 .tool-card:hover .tool-tagline,
 .tool-card:focus-visible .tool-tagline {
     color: var(--theme);
@@ -416,10 +402,6 @@ details.closing .profile-section-content {
 
     .profile .profile-name {
         font-size: calc(36px - 6px * var(--shrink, 0));
-    }
-
-    .profile-section summary .ps-label {
-        display: none;
     }
 
     .tool-grid {
